@@ -215,7 +215,7 @@ Description: [brief description]"""
         def request_analysis():
             gemini_client = genai.Client(api_key=google_api_key)
             response = gemini_client.models.generate_content(
-                model=os.environ.get("GEMINI_MODEL", "gemini-2.5-flash"),
+                model=os.environ.get("GEMINI_MODEL", "gemini-3.8-flash"),
                 contents=[
                     prompt,
                     types.Part.from_bytes(data=contents, mime_type=file.content_type),
