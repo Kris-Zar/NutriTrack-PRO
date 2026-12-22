@@ -1,331 +1,102 @@
-<div align="center">
+# NutriTrack PRO
 
-# 🥗 NutriTrack PRO
+[**Open NutriTrack**](https://nutritrack-frontend-behf.onrender.com/) · [Local setup](#run-locally) · [Configuration](#configuration) · [Contributing](CONTRIBUTING.md)
 
-**Your Complete Nutrition & Fitness Companion**
+Log a meal by typing in the details or uploading a food photo. NutriTrack uses Google Gemini to estimate calories, protein, carbohydrates, and fat. Review the estimate before logging it, then see how the meal fits your daily targets.
 
-A fullstack app to log meals, track macros, and hit your daily nutrition goals — with optional AI-powered food image analysis.
+> The public app uses live image analysis and temporary storage. The first request can take a minute while the API wakes up. Profiles and meals reset when the server restarts. Use sample data and avoid uploading sensitive photos.
 
-[![Live Demo](https://img.shields.io/badge/🚀_Live_Demo-Visit_App-84cc16?style=for-the-badge)](https://nutritrack-frontend-behf.onrender.com)
-[![GitHub](https://img.shields.io/badge/GitHub-Kris--Zar%2FNutriTrack--PRO-181717?style=for-the-badge&logo=github)](https://github.com/Kris-Zar/NutriTrack-PRO)
-[![Python](https://img.shields.io/badge/Backend-Python%20%2F%20FastAPI-3776AB?style=for-the-badge&logo=python)](https://fastapi.tiangolo.com/)
-[![React](https://img.shields.io/badge/Frontend-React%2018-61DAFB?style=for-the-badge&logo=react)](https://react.dev/)
+## A day in NutriTrack
 
-</div>
+| View | What you can do |
+| --- | --- |
+| Profile | Set your activity level and fitness goal to calculate daily targets. |
+| Log Meals | Choose a meal type, then enter nutrition values manually or estimate them from a photo. |
+| Dashboard | Compare daily calories and macros with your targets and check your meal count. |
+| Foods | Browse entries by date and remove incorrect logs. |
 
----
+Photo estimates depend on visible ingredients and portion size. For packaged foods, use the label to check the numbers.
 
-## 🌐 Live Demo
+## How it works
 
-> **[https://nutritrack-frontend-behf.onrender.com](https://nutritrack-frontend-behf.onrender.com)**
+The [React frontend](frontend/src/App.js) uses Tailwind CSS and calls the [FastAPI backend](backend/server.py) under `/api`. The backend handles two independent tasks.
 
-> ⚠️ Hosted on Render's free tier — the backend may take **30–60 seconds to wake up** on first load. The demo runs in `DEMO_MODE` (in-memory storage, no database required). For full persistent storage and AI capabilities, clone the repo and run locally with MongoDB.
+- **Image analysis** sends the uploaded image to Gemini when a server-side key and the SDK are available. Without either, the endpoint returns a fixed “Demo grain bowl” example.
+- **Storage** keeps profiles and meals in memory by default. Connect MongoDB to retain them across restarts.
 
----
+The browser stores a generated user ID in local storage. Clearing site data or changing browsers gives you a different ID. This ID provides no authentication. Add authentication and ownership checks before storing private user data in a shared deployment.
 
-## 📖 About
+## Run locally
 
-NutriTrack PRO is a fullstack nutrition tracking web application. The frontend is a **React 18** SPA with **Tailwind CSS** and **shadcn/ui** components. The backend is a **FastAPI** (Python) REST API that supports two modes:
+Use Python 3.11+ and Node.js 22 with npm. You can try the core workflow without external credentials.
 
-- **Demo mode** — all data stored in-memory, zero setup required
-- **Production mode** — persists data in MongoDB, with optional AI food image analysis via Google Gemini
-
-Users are identified by a UUID stored in `localStorage`, so no account creation is needed to try the app.
-
----
-
-## ✨ Features
-
-| Tab | Status | Description |
-|-----|--------|-------------|
-| 🏠 Dashboard | ✅ Live | Daily calorie ring, macro progress bars (protein / carbs / fats), meals logged count |
-| 👤 Profile | ✅ Live | Set name, age, weight, height, gender, activity level, fitness goal — calorie targets auto-calculated |
-| 🍎 Foods | ✅ Live | View and delete logged food entries filtered by date |
-| 🍽️ Log Meals | ✅ Live | Manual entry OR AI image analysis (upload a food photo → Gemini estimates macros) |
-| 📅 Planner | 🚧 Coming soon | Meal planning |
-| 📖 Recipes | 🚧 Coming soon | Recipe library |
-| 📊 Progress | 🚧 Coming soon | Historical charts |
-| ⏰ Fasting | 🚧 Coming soon | Intermittent fasting tracker |
-
----
-
-## 🛠️ Tech Stack
-
-### Frontend
-| Technology | Version | Role |
-|------------|---------|------|
-| React | 18.2 | UI framework |
-| React Router DOM | 7.5 | Client-side routing |
-| Tailwind CSS | 3.4 | Utility-first styling |
-| shadcn/ui + Radix UI | latest | Accessible component primitives |
-| Axios | 1.8 | HTTP client |
-| React Hook Form + Zod | latest | Form handling & validation |
-| Lucide React | 0.507 | Icon set |
-| CRACO | 7.1 | Create React App config override (path aliases) |
-
-### Backend
-| Technology | Version | Role |
-|------------|---------|------|
-| Python | 3.10+ | Runtime |
-| FastAPI | ≥0.110 | REST API framework |
-| Uvicorn | ≥0.25 | ASGI server |
-| Motor | ≥3.3 | Async MongoDB driver |
-| Pydantic | v2 | Data validation & models |
-| python-dotenv | ≥1.0 | Environment config |
-| python-multipart | ≥0.0.9 | File upload support |
-| google-genai | ≥1.0 | Gemini AI (optional, for image analysis) |
-
-### Deployment
-| Service | Usage |
-|---------|-------|
-| Render (free tier) | Frontend (static) + Backend (Python web service) |
-| MongoDB Atlas | Production database (optional) |
-
----
-
-## 📁 Project Structure
-
-```
-NutriTrack-PRO/
-│
-├── backend/                        # FastAPI Python backend
-│   ├── server.py                   # Main app — all routes, models, DB logic
-│   ├── requirement.txt             # Python dependencies
-│   └── .env.example                # Backend environment variable template
-│
-├── frontend/                       # React frontend (canonical source)
-│   ├── public/
-│   │   └── index.html              # HTML shell
-│   ├── src/
-│   │   ├── App.js                  # Root component, tab routing, user ID management
-│   │   ├── App.css                 # Global styles
-│   │   ├── index.js                # React entry point
-│   │   ├── index.css               # Tailwind base imports
-│   │   ├── components/
-│   │   │   ├── Dashboard.js        # Calorie ring + macro progress bars
-│   │   │   ├── Foods.js            # Food log viewer with date filter + delete
-│   │   │   ├── LogMeals.js         # Manual entry + AI image analysis form
-│   │   │   ├── Profile.js          # User profile form + auto calorie calc
-│   │   │   └── ui/                 # shadcn/ui component library (40+ primitives)
-│   │   │       ├── accordion.jsx
-│   │   │       ├── alert.jsx
-│   │   │       ├── avatar.jsx
-│   │   │       ├── badge.jsx
-│   │   │       ├── button.jsx
-│   │   │       ├── calendar.jsx
-│   │   │       ├── card.jsx
-│   │   │       ├── dialog.jsx
-│   │   │       ├── dropdown-menu.jsx
-│   │   │       ├── form.jsx
-│   │   │       ├── input.jsx
-│   │   │       ├── label.jsx
-│   │   │       ├── progress.jsx
-│   │   │       ├── select.jsx
-│   │   │       ├── tabs.jsx
-│   │   │       ├── toast.jsx / toaster.jsx
-│   │   │       └── ... (30+ more)
-│   │   ├── hooks/
-│   │   │   └── use-toast.js        # Toast notification hook
-│   │   └── lib/
-│   │       └── utils.js            # cn() class merge utility
-│   ├── package.json                # Dependencies + scripts (start/build/test via craco)
-│   ├── craco.config.js             # Webpack overrides, @ path alias
-│   ├── tailwind.config.js          # Tailwind theme + shadcn/ui tokens
-│   ├── postcss.config.js           # PostCSS config
-│   ├── jsconfig.json               # JS path resolution
-│   └── .env.example                # Frontend environment variable template
-│
-├── src/                            # Mirror of frontend/src (root-level copy)
-├── render.yaml                     # Render deployment config (both services)
-├── .env.example                    # Root-level env template
-├── .gitignore
-└── README.md
-```
-
-> **Note:** The root-level `src/`, `public/`, `package.json`, `craco.config.js`, and `tailwind.config.js` are a mirror of the `frontend/` directory. The canonical source is `frontend/`. The `render.yaml` deploys `backend/` as a Python web service and `frontend/` as a static site.
-
----
-
-## 🚀 Local Setup
-
-### Prerequisites
-
-- **Node.js** v18+ and **npm** (or Yarn)
-- **Python** 3.10+
-- **pip**
-- *(Optional)* MongoDB instance — local or [MongoDB Atlas](https://www.mongodb.com/atlas)
-- **Google Gemini API key** — for AI food image analysis
-
----
-
-### 1. Clone the repository
-
-```bash
+```sh
 git clone https://github.com/Kris-Zar/NutriTrack-PRO.git
 cd NutriTrack-PRO
 ```
 
----
+### 1. Start the API
 
-### 2. Set up the Backend
+From the repository root, run the following in PowerShell.
 
-```bash
+```powershell
 cd backend
-pip install -r requirement.txt
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirement.txt
+.\.venv\Scripts\python.exe -m uvicorn server:app --reload
 ```
 
-Create a `.env` file inside `backend/` (copy from the example):
+<details>
+<summary>macOS and Linux</summary>
 
-```bash
-cp .env.example .env
+```sh
+cd backend
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirement.txt
+.venv/bin/python -m uvicorn server:app --reload
 ```
 
-Open `backend/.env` and configure:
+</details>
 
-```env
-# Set to true to use in-memory storage (no MongoDB needed).
-# Set to false (or remove) when MONGO_URL is provided.
-DEMO_MODE=true
+Check [API health](http://localhost:8000/api/health) or explore the [interactive API docs](http://localhost:8000/docs).
 
-# Allowed CORS origins. Use * for development.
-CORS_ORIGINS=*
+### 2. Start the web app
 
-# --- Optional: Production integrations (do not commit real values) ---
+Open a second terminal at the repository root.
 
-# MongoDB connection string
-# MONGO_URL=mongodb://localhost:27017/nutritrack
-# DB_NAME=nutritrack
-
-# Google Gemini API key (enables AI food image analysis in Log Meals)
-# GOOGLE_API_KEY=your_google_api_key_here
-# GEMINI_MODEL=gemini-2.5-flash
-```
-
-Start the backend server:
-
-```bash
-uvicorn server:app --host 0.0.0.0 --port 8000 --reload
-```
-
-The API will be running at **`http://localhost:8000`**.
-Health check: `http://localhost:8000/api/health`
-
----
-
-### 3. Set up the Frontend
-
-Open a new terminal:
-
-```bash
+```sh
 cd frontend
-npm install
-```
-
-Create a `.env` file inside `frontend/` (copy from the example):
-
-```bash
-cp .env.example .env
-```
-
-Open `frontend/.env` and configure:
-
-```env
-# Point this at your running backend
-REACT_APP_BACKEND_URL=http://localhost:8000
-```
-
-Start the frontend:
-
-```bash
+npm ci
 npm start
 ```
 
-The app will be running at **`http://localhost:3000`**.
+Open [localhost:3000](http://localhost:3000), create a sample profile, and log a meal. Check the dashboard totals, then find the entry in Foods.
 
----
+## Configuration
 
-### 4. Run both at once (optional)
+Copy [backend/.env.example](backend/.env.example) to `backend/.env` to override the defaults. Restart the API after edits. Keep credentials out of Git and the frontend.
 
-You can use two terminals, or a tool like [`concurrently`](https://www.npmjs.com/package/concurrently):
+| Backend variable | Purpose |
+| --- | --- |
+| `GOOGLE_API_KEY` | Enables real photo estimates. Create a key in [Google AI Studio](https://aistudio.google.com/apikey). |
+| `GEMINI_MODEL` | Overrides the default `gemini-3.8-flash`. Select an image-capable model available to your project. |
+| `DEMO_MODE` | Set to `true` for temporary storage, including when using Gemini. |
+| `MONGO_URL` | MongoDB connection string. Set this and `DEMO_MODE=false` for persistence. Without a URL, storage stays in memory. |
+| `DB_NAME` | MongoDB database name, default `nutritrack`. |
+| `CORS_ORIGINS` | Comma-separated frontend origins without spaces or trailing slashes. |
 
-```bash
-# Terminal 1 — backend
-cd backend && uvicorn server:app --reload --port 8000
+The [frontend environment file](frontend/.env.example) only needs `REACT_APP_BACKEND_URL` when the API runs somewhere other than `http://localhost:8000`. Use the base URL without `/api`. Rebuild the frontend after changing it.
 
-# Terminal 2 — frontend
-cd frontend && npm start
-```
+## Deploy on Render
 
----
+Connect a fork to Render as a Blueprint using [render.yaml](render.yaml). It creates a Python web service and a static site, then passes the API hostname to the frontend build.
 
-## 🔌 API Endpoints
+1. Set the storage variables and optional Gemini credentials on **nutritrack-api**.
+2. Set `CORS_ORIGINS` to the deployed frontend origin.
+3. Check `/api/health` on the API service. The Gemini flags confirm configuration and SDK availability. Test a photo to verify model access.
 
-All routes are prefixed with `/api`.
+## Contributing
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `GET` | `/api/` | API status + mode (demo / production) |
-| `GET` | `/api/health` | Health check — DB mode, Gemini status |
-| `POST` | `/api/profile` | Create a user profile |
-| `GET` | `/api/profile/{user_id}` | Get a user profile |
-| `PUT` | `/api/profile/{user_id}` | Update a user profile |
-| `POST` | `/api/food` | Log a food item |
-| `GET` | `/api/food/{user_id}` | Get food logs (optional `?date_filter=YYYY-MM-DD`) |
-| `DELETE` | `/api/food/{food_id}` | Delete a food entry |
-| `POST` | `/api/analyze-food-image` | Upload an image → returns estimated macros via Gemini |
-| `GET` | `/api/stats/{user_id}` | Daily totals + targets (optional `?date_filter=YYYY-MM-DD`) |
+See the [contribution guide](CONTRIBUTING.md) for local checks and pull request expectations.
 
----
-
-## ☁️ Deploying to Render
-
-The repo includes a `render.yaml` that configures both services automatically.
-
-1. Push the repo to GitHub.
-2. In [Render](https://render.com), click **New → Blueprint** and connect your repo.
-3. Render will detect `render.yaml` and create:
-   - `nutritrack-api` — Python web service running FastAPI
-   - `nutritrack-frontend` — Static site serving the React build
-4. Set environment variables in the Render dashboard (see `backend/.env.example`).
-5. `REACT_APP_BACKEND_URL` is auto-wired from the API service's `RENDER_EXTERNAL_HOSTNAME`.
-
-```yaml
-# render.yaml (summary)
-services:
-  - name: nutritrack-api       # Python / FastAPI
-    runtime: python
-    rootDir: backend
-    buildCommand: pip install -r requirement.txt
-    startCommand: uvicorn server:app --host 0.0.0.0 --port $PORT
-
-  - name: nutritrack-frontend  # React static site
-    runtime: static
-    rootDir: frontend
-    buildCommand: npm ci && npm run build
-    staticPublishPath: build
-```
-
----
-
-## 🤝 Contributing
-
-Contributions are welcome!
-
-1. Fork the repository
-2. Create a feature branch: `git checkout -b feature/your-feature`
-3. Commit your changes: `git commit -m 'feat: add your feature'`
-4. Push to the branch: `git push origin feature/your-feature`
-5. Open a Pull Request
-
----
-
-## 📄 License
-
-This project is open source and available under the [MIT License](LICENSE).
-
----
-
-<div align="center">
-  Created by <strong>Gyanendra</strong> · Developed by <strong>Parth</strong><br/>
-  <sub>App is actively in development — more features coming soon.</sub>
-</div>
+Created by **Gyanendra** · Developed by **Parth**

@@ -1,5 +1,7 @@
 # Environment variables
 .env
+.env.*
+!.env.example
 
 # Node
 node_modules/
@@ -7,6 +9,8 @@ node_modules/
 
 # Python
 venv/
+.venv/
+.pytest_cache/
 __pycache__/
 *.pyc
 
