@@ -1,30 +1,65 @@
-# NutriTrack PRO
+<div align="center">
 
-[**Open NutriTrack**](https://nutritrack-frontend-behf.onrender.com/) · [Local setup](#run-locally) · [Configuration](#configuration) · [Contributing](CONTRIBUTING.md)
+# 🥗 NutriTrack PRO
 
-Log a meal by typing in the details or uploading a food photo. NutriTrack uses Google Gemini to estimate calories, protein, carbohydrates, and fat. Review the estimate before logging it, then see how the meal fits your daily targets.
+**Log a meal by hand or from a photo. See how it changes your day.**
 
-> The public app uses live image analysis and temporary storage. The first request can take a minute while the API wakes up. Profiles and meals reset when the server restarts. Use sample data and avoid uploading sensitive photos.
+[![Open NutriTrack](https://img.shields.io/badge/Open_NutriTrack-91D20B?style=for-the-badge&logo=render&logoColor=111111)](https://nutritrack-frontend-behf.onrender.com/)
+[![React](https://img.shields.io/badge/React-18181B?style=for-the-badge&logo=react)](frontend/src/App.js)
+[![FastAPI](https://img.shields.io/badge/FastAPI-18181B?style=for-the-badge&logo=fastapi)](backend/server.py)
+[![Gemini](https://img.shields.io/badge/Gemini-18181B?style=for-the-badge&logo=googlegemini)](#log-from-a-photo)
 
-## A day in NutriTrack
+[Try a sample meal](#try-a-sample-meal) · [Architecture](#how-it-works) · [Run locally](#run-locally) · [Configuration](#configuration) · [Deploy](#deploy-on-render)
 
-| View | What you can do |
-| --- | --- |
-| Profile | Set your activity level and fitness goal to calculate daily targets. |
-| Log Meals | Choose a meal type, then enter nutrition values manually or estimate them from a photo. |
-| Dashboard | Compare daily calories and macros with your targets and check your meal count. |
-| Foods | Browse entries by date and remove incorrect logs. |
+</div>
 
-Photo estimates depend on visible ingredients and portion size. For packaged foods, use the label to check the numbers.
+A berry oat bowl takes up **26%** of the demo’s daily calorie target. The dashboard shows what that leaves for the rest of the day, alongside separate goals for protein, carbohydrates and fat.
+
+[![Live dashboard after logging a sample breakfast showing 520 of 2,000 calories and three macro progress bars](docs/nutritrack-dashboard.jpg)](https://nutritrack-frontend-behf.onrender.com/)
+
+## Try a sample meal
+
+Open the [live demo](https://nutritrack-frontend-behf.onrender.com/) and choose **Log Meals → Breakfast → Manual Entry**. Use these fictional values to reproduce the screenshot.
+
+| Food | Serving | Calories | Protein | Carbs | Fat |
+|:---|:---|---:|---:|---:|---:|
+| Berry oat bowl (demo) | 1 serving | 520 kcal | 26 g | 68 g | 16 g |
+
+Select **Log Food**, then open **Dashboard**. With an empty log and the default 2,000 kcal target, you’ll see **1,480 calories remaining**. Open **Foods** to find the entry by date or remove it. To try different targets, set an activity level and goal in **Profile**.
+
+> The public demo uses temporary storage. Render may take a minute to wake the API, and a restart clears profiles and meals. Use sample data and non-sensitive images.
+
+## Log from a photo
+
+Choose a meal type, switch to **Image Analysis**, then select **Choose Image** and **Analyze Food Image**. Review the estimated serving and macros before logging. A photo can hide ingredients such as cooking oil, and portion sizes are hard to judge without a reference.
+
+![NutriTrack Log Meals screen with Breakfast selected and the Image Analysis upload panel open](docs/nutritrack-photo.jpg)
+
+**What’s live** · Profile, Log Meals, Dashboard and Foods support the meal tracking workflow. The minerals and vitamins panel shows example values. Planner, Recipes, Progress and Fasting currently display “Coming Soon.”
 
 ## How it works
 
-The [React frontend](frontend/src/App.js) uses Tailwind CSS and calls the [FastAPI backend](backend/server.py) under `/api`. The backend handles two independent tasks.
+```mermaid
+flowchart TD
+    A[Manual entry] --> D[Review meal details]
+    B[Food photo] --> C[FastAPI image analysis]
+    C -->|Gemini estimate or demo example| D
+    D -->|Log Food| E[FastAPI meal log]
+    E --> F[(Memory or MongoDB)]
+    F --> G[Daily totals]
+    F --> H[Food history]
+    style D fill:#93d318,color:#121212,stroke:#659508
+    style G fill:#19191c,color:#b4ee4e,stroke:#93d318
+```
 
-- **Image analysis** sends the uploaded image to Gemini when a server-side key and the SDK are available. Without either, the endpoint returns a fixed “Demo grain bowl” example.
-- **Storage** keeps profiles and meals in memory by default. Connect MongoDB to retain them across restarts.
+The [React and Tailwind interface](frontend/src/App.js) calls the [FastAPI backend](backend/server.py) under `/api`. Image analysis and storage can be configured independently.
 
-The browser stores a generated user ID in local storage. Clearing site data or changing browsers gives you a different ID. This ID provides no authentication. Add authentication and ownership checks before storing private user data in a shared deployment.
+| Feature | Default local behavior | Optional integration |
+|---|---|---|
+| Photo analysis | A fixed **Demo grain bowl** when the key or SDK is missing | Gemini estimates nutrients from the uploaded image |
+| Meal history | In-memory records reset on restart | MongoDB retains profiles and meals across restarts |
+
+The browser keeps a generated user ID in local storage. Clearing site data or switching browsers changes the ID. It provides no authentication. Add authentication and ownership checks before storing private data in a shared deployment.
 
 ## Run locally
 
